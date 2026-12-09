@@ -1,98 +1,302 @@
 # Inventory Management System
 
-Aplikasi inventory sederhana menggunakan Laravel 13 dan MySQL
-untuk mengelola data produk serta transaksi stok masuk dan keluar.
+Aplikasi Inventory Management sederhana berbasis Laravel 13 dan MySQL untuk mengelola data produk, transaksi stok masuk dan keluar, histori transaksi, serta laporan stok menipis.
+
+Aplikasi ini dirancang untuk membantu operasional gudang dalam mencatat dan memantau persediaan barang secara sederhana.
 
 ## Tech Stack
 
-- Laravel 13
-- PHP 8.1+
-- MySQL / MariaDB
-- Blade Template
-- Bootstrap 5
-- REST API
+- **Framework:** Laravel 13
+- **Backend:** PHP 8.3+
+- **Database:** MySQL / MariaDB
+- **Frontend:** Blade Template
+- **CSS Framework:** Bootstrap 5
+- **API:** REST API
+- **Dependency Management:** Composer
 
 ## Features
 
-1. CRUD Produk
-2. Pencarian produk berdasarkan kode dan nama
-3. Transaksi stok masuk
-4. Transaksi stok keluar
-5. Validasi stok tidak boleh minus
-6. REST API produk
-7. REST API transaksi stok
-8. Database migration dan seeder
+### 1. Product Management
+
+- Menampilkan daftar produk.
+- Menambahkan produk baru.
+- Mengedit data produk.
+- Menghapus produk yang belum memiliki transaksi.
+- Validasi kode produk agar unik.
+- Informasi kode produk, nama, satuan, stok, dan harga satuan.
+- Pengaturan batas minimum stok setiap produk.
+
+### 2. Product Search
+
+- Pencarian produk berdasarkan kode produk.
+- Pencarian produk berdasarkan nama produk.
+- Menggunakan query database dengan pencarian `LIKE`.
+
+### 3. Stock Transaction
+
+- Transaksi stok masuk.
+- Transaksi stok keluar.
+- Pemilihan produk.
+- Input jumlah transaksi.
+- Input tanggal transaksi.
+- Input keterangan transaksi.
+- Otomatis memperbarui stok produk setelah transaksi berhasil.
+
+### 4. Stock Validation
+
+- Mencegah stok menjadi negatif.
+- Memeriksa ketersediaan stok sebelum transaksi keluar.
+- Menolak transaksi jika jumlah pengeluaran melebihi stok tersedia.
+- Menampilkan pesan kesalahan yang informatif.
+- Menggunakan database transaction dan row-level locking untuk menjaga konsistensi stok ketika terjadi transaksi bersamaan.
+- Menggunakan satu service bisnis yang sama untuk transaksi melalui web maupun API.
+
+### 5. Product Transaction History
+
+- Melihat histori transaksi berdasarkan produk.
+- Menampilkan tanggal transaksi.
+- Menampilkan jenis transaksi (masuk/keluar).
+- Menampilkan jumlah barang.
+- Menampilkan keterangan transaksi.
+- Mengurutkan histori dari transaksi terbaru.
+- Pagination untuk histori transaksi.
+
+### 6. Low Stock Report
+
+- Menampilkan daftar produk dengan stok mencapai atau di bawah batas minimum.
+- Pengaturan batas minimum stok secara individual untuk setiap produk.
+- Status stok:
+  - Aman: stok lebih besar dari batas minimum.
+  - Menipis: stok lebih kecil atau sama dengan batas minimum.
+  - Habis: stok sama dengan nol.
+- Menampilkan jumlah produk yang masuk kategori stok menipis.
+- Mengurutkan produk berdasarkan jumlah stok terendah.
+
+### 7. REST API
+
+- GET /api/produk — Menampilkan daftar produk.
+- POST /api/produk — Menambahkan produk.
+- POST /api/transaksi — Membuat transaksi stok masuk/keluar.
+- Pencarian produk berdasarkan kode atau nama.
+- Response JSON dengan format sukses dan error yang konsisten.
+- Validasi stok melalui service yang sama dengan aplikasi web.
+
+### 8. Database
+
+- Laravel Database Migration.
+- Database Seeder.
+- Relasi One-to-Many antara Product dan StockTransaction.
+- Foreign key untuk menjaga integritas data.
+
+---
 
 ## Installation
 
-### 1. Clone repository
+### 1. Clone Repository
 
-git clone https://github.com/NanaSuryana22/InventoryTest
+```bash
+git clone https://github.com/NanaSuryana22/InventoryTest.git
 
-cd inventory-test
+cd InventoryTest
+```
 
-### 2. Install dependencies
+### 2. Install Dependencies
 
+```bash
 composer install
+```
 
-### 3. Setup environment
+### 3. Setup Environment
 
-Copy file .env.example menjadi .env.
+Copy file `.env.example` menjadi `.env`.
 
-Atur konfigurasi database:
+Untuk Windows PowerShell:
 
+```powershell
+Copy-Item .env.example .env
+```
+
+Kemudian sesuaikan konfigurasi database pada file `.env`:
+
+```env
 DB_CONNECTION=mysql
 DB_HOST=127.0.0.1
 DB_PORT=3306
 DB_DATABASE=inventory_test
 DB_USERNAME=root
 DB_PASSWORD=
+```
 
-### 4. Generate application key
+Pastikan database `inventory_test` sudah dibuat di MySQL atau MariaDB.
 
+### 4. Generate Application Key
+
+```bash
 php artisan key:generate
+```
 
-### 5. Run migration and seeder
+### 5. Run Database Migration and Seeder
 
+```bash
 php artisan migrate --seed
+```
 
-### 6. Run application
+Perintah tersebut akan membuat seluruh tabel yang diperlukan dan memasukkan beberapa data dummy produk.
 
+### 6. Clear Application Cache
+
+```bash
+php artisan optimize:clear
+```
+
+### 7. Run Application
+
+```bash
 php artisan serve
+```
 
-Open:
+Buka aplikasi melalui browser:
 
 http://127.0.0.1:8000
 
+---
+
+## Application Pages
+
+| Page | URL | Description |
+|---|---|---|
+| Product List | `/produk` | Menampilkan daftar produk |
+| Add Product | `/produk/create` | Menambahkan produk |
+| Edit Product | `/produk/{id}/edit` | Mengedit produk |
+| Stock Transaction | `/transaksi` | Input dan daftar transaksi |
+| Product History | `/produk/{id}/histori` | Histori transaksi per produk |
+| Low Stock Report | `/laporan/stok-menipis` | Laporan stok menipis |
+
+---
+
 ## API Documentation
 
-### GET /api/produk
+Base URL:
 
-Menampilkan daftar produk.
+```text
+http://127.0.0.1:8000/api
+```
 
-Query parameter:
-- q: Pencarian berdasarkan kode atau nama produk.
+All API requests should use the following headers:
 
-### POST /api/produk
+```text
+Accept: application/json
+Content-Type: application/json
+```
 
-Menambahkan produk.
+### 1. GET /api/produk
 
-Example:
+Menampilkan seluruh produk.
 
+Endpoint:
+
+```http
+GET /api/produk
+```
+
+Contoh request:
+
+```text
+GET http://127.0.0.1:8000/api/produk
+```
+
+Pencarian produk menggunakan query parameter `q`:
+
+```text
+GET http://127.0.0.1:8000/api/produk?q=buku
+```
+
+Contoh response sukses:
+
+```json
+{
+    "success": true,
+    "message": "Data produk berhasil diambil.",
+    "data": [
+        {
+            "id": 1,
+            "code": "BRG-001",
+            "name": "Buku Tulis",
+            "unit": "pcs",
+            "stock": 100,
+            "minimum_stock": 20,
+            "price": "4500.00"
+        }
+    ],
+    "errors": []
+}
+```
+
+### 2. POST /api/produk
+
+Menambahkan produk baru.
+
+Endpoint:
+
+```http
+POST /api/produk
+```
+
+Example request:
+
+```json
 {
     "code": "BRG-005",
     "name": "Pensil 2B",
     "unit": "pcs",
     "stock": 50,
+    "minimum_stock": 10,
     "price": 2500
 }
+```
 
-### POST /api/transaksi
+Field description:
 
-Input transaksi stok.
+| Field | Type | Required |
+|---|---|---|
+| code | String | Yes |
+| name | String | Yes |
+| unit | String | Yes |
+| stock | Integer | No |
+| minimum_stock | Integer | No |
+| price | Numeric | Yes |
 
-Example:
+Default values:
+- `stock`: 0
+- `minimum_stock`: 10
 
+Success status: `201 Created`
+
+### 3. POST /api/transaksi
+
+Membuat transaksi stok masuk atau keluar.
+
+Endpoint:
+
+```http
+POST /api/transaksi
+```
+
+Example request - Stock In:
+
+```json
+{
+    "product_id": 1,
+    "type": "masuk",
+    "quantity": 20,
+    "transaction_date": "2026-12-09",
+    "notes": "Pembelian stok baru"
+}
+```
+
+Example request - Stock Out:
+
+```json
 {
     "product_id": 1,
     "type": "keluar",
@@ -100,41 +304,173 @@ Example:
     "transaction_date": "2026-12-09",
     "notes": "Pengeluaran barang"
 }
+```
 
-Jenis transaksi:
-- masuk
-- keluar
+Field description:
 
-## Stock Validation
+| Field | Type | Required |
+|---|---|---|
+| product_id | Integer | Yes |
+| type | String | Yes |
+| quantity | Integer | Yes |
+| transaction_date | Date | Yes |
+| notes | String | No |
 
-Stock changes are handled by
-App\Services\StockTransactionService.
+Supported transaction types:
 
-The service uses database transactions and row-level
-locking to prevent concurrent stock updates from
-causing negative inventory.
+- `masuk`
+- `keluar`
 
-If the requested outgoing quantity exceeds available
-stock, the transaction is rejected and rolled back.
+Success status: `201 Created`
+
+Error status: `422 Unprocessable Entity`
+
+Example error response when stock is insufficient:
+
+```json
+{
+    "success": false,
+    "message": "Transaksi gagal diproses.",
+    "data": null,
+    "errors": {
+        "quantity": [
+            "Stok Buku Tulis tidak mencukupi. Stok tersedia: 3, jumlah yang diminta: 10."
+        ]
+    }
+}
+```
+
+---
+
+## Stock Management Business Logic
+
+All stock transactions are handled by:
+
+```text
+app/Services/StockTransactionService.php
+```
+
+The service is responsible for:
+
+1. Retrieving the selected product.
+2. Locking the product database row using `lockForUpdate()`.
+3. Checking available stock for outgoing transactions.
+4. Updating product stock.
+5. Creating the stock transaction record.
+6. Rolling back all database changes if the transaction fails.
+
+Stock calculation:
+
+**Stock In**
+
+```text
+Current Stock + Incoming Quantity
+```
+
+**Stock Out**
+
+```text
+Current Stock - Outgoing Quantity
+```
+
+An outgoing transaction is rejected when the requested quantity exceeds the available stock.
+
+All database operations are wrapped in a database transaction to maintain data consistency.
+
+---
+
+## Low Stock Business Rules
+
+Each product has an individual minimum stock threshold.
+
+Example:
+
+| Product | Current Stock | Minimum Stock | Status |
+|---|---:|---:|---|
+| Buku Tulis | 100 | 20 | Aman |
+| Pulpen | 10 | 15 | Menipis |
+| Kertas A4 | 5 | 5 | Menipis |
+| Map Plastik | 0 | 10 | Habis |
+
+Products are considered low stock when:
+
+```sql
+stock <= minimum_stock
+```
+
+The report is accessible through:
+
+```text
+/laporan/stok-menipis
+```
+
+---
 
 ## Project Structure
 
-app/
-  Http/Controllers/
-    Api/
-  Models/
-  Services/
+```text
+InventoryTest/
+│
+├── app/
+│   ├── Http/
+│   │   └── Controllers/
+│   │       ├── Api/
+│   │       │   ├── ProductController.php
+│   │       │   └── StockTransactionController.php
+│   │       ├── ProductController.php
+│   │       ├── StockTransactionController.php
+│   │       └── ReportController.php
+│   │
+│   ├── Models/
+│   │   ├── Product.php
+│   │   └── StockTransaction.php
+│   │
+│   └── Services/
+│       └── StockTransactionService.php
+│
+├── database/
+│   ├── migrations/
+│   └── seeders/
+│       ├── DatabaseSeeder.php
+│       └── ProductSeeder.php
+│
+├── resources/
+│   └── views/
+│       ├── layouts/
+│       │   └── app.blade.php
+│       ├── products/
+│       │   ├── index.blade.php
+│       │   ├── create.blade.php
+│       │   ├── edit.blade.php
+│       │   └── _form.blade.php
+│       ├── transactions/
+│       │   ├── index.blade.php
+│       │   └── history.blade.php
+│       └── reports/
+│           └── low-stock.blade.php
+│
+└── routes/
+    ├── api.php
+    ├── web.php
+    └── console.php
+```
 
-database/
-  migrations/
-  seeders/
+---
 
-resources/
-  views/
-    layouts/
-    products/
-    transactions/
+## Development Notes
 
-routes/
-  api.php
-  web.php
+- Product stock is initialized when a product is created.
+- Existing product stock is not directly editable through the edit form.
+- Stock adjustments must be performed through stock-in or stock-out transactions.
+- Products with existing transactions cannot be deleted.
+- Transaction history is stored in the `stock_transactions` table.
+- Minimum stock thresholds can be configured individually for each product.
+- Both web and API transactions use the same stock validation service.
+
+---
+
+## Author
+
+**Nana Suryana**
+
+GitHub: https://github.com/NanaSuryana22
