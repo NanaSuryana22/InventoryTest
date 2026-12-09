@@ -10,6 +10,8 @@
         href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
         rel="stylesheet"
     >
+
+    @livewireStyles
 </head>
 <body class="bg-light">
 
@@ -55,6 +57,6 @@
     @yield('content')
 
 </div>
-
+@livewireScripts
 </body>
 </html>

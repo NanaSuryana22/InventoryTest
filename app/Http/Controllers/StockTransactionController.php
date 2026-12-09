@@ -11,15 +11,12 @@ class StockTransactionController extends Controller
 {
     public function index()
     {
-        $products = Product::orderBy('name')->get();
-
         $transactions = StockTransaction::with('product')
             ->orderByDesc('transaction_date')
             ->orderByDesc('id')
             ->paginate(15);
 
         return view('transactions.index', compact(
-            'products',
             'transactions'
         ));
     }

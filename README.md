@@ -1,8 +1,8 @@
 # Inventory Management System
 
-Aplikasi Inventory Management sederhana berbasis Laravel 13 dan MySQL untuk mengelola data produk, transaksi stok masuk dan keluar, histori transaksi, serta laporan stok menipis.
+Aplikasi Inventory Management sederhana berbasis Laravel 13, MySQL, dan Livewire 4 untuk mengelola data produk, transaksi stok masuk dan keluar, histori transaksi, serta laporan stok menipis.
 
-Aplikasi ini dirancang untuk membantu operasional gudang dalam mencatat dan memantau persediaan barang secara sederhana.
+Aplikasi ini dirancang untuk membantu operasional gudang dalam mencatat dan memantau persediaan barang secara sederhana, dengan validasi stok dan antarmuka transaksi interaktif.
 
 ## Tech Stack
 
@@ -11,6 +11,7 @@ Aplikasi ini dirancang untuk membantu operasional gudang dalam mencatat dan mema
 - **Database:** MySQL / MariaDB
 - **Frontend:** Blade Template
 - **CSS Framework:** Bootstrap 5
+- **Interactive UI:** Livewire 4
 - **API:** REST API
 - **Dependency Management:** Composer
 
@@ -41,17 +42,37 @@ Aplikasi ini dirancang untuk membantu operasional gudang dalam mencatat dan mema
 - Input tanggal transaksi.
 - Input keterangan transaksi.
 - Otomatis memperbarui stok produk setelah transaksi berhasil.
+- Daftar transaksi dengan pagination.
 
-### 4. Stock Validation
+### 4. Real-Time Stock Transaction with Livewire
+
+Menggunakan Livewire 4 untuk membuat form transaksi stok yang interaktif tanpa memerlukan frontend framework terpisah.
+
+Features:
+
+- Dynamic product selection.
+- Menampilkan informasi stok saat ini secara real-time.
+- Menampilkan batas minimum stok produk.
+- Real-time stock calculation preview.
+- Preview perubahan stok untuk transaksi masuk dan keluar.
+- Peringatan ketika jumlah transaksi keluar melebihi stok tersedia.
+- Peringatan ketika perkiraan stok akhir mencapai atau berada di bawah batas minimum.
+- Loading indicator ketika transaksi sedang disimpan.
+- Validasi input di sisi server.
+- Integrasi dengan `StockTransactionService` untuk menjaga konsistensi logika bisnis.
+
+Livewire hanya digunakan pada form transaksi stok. Halaman produk, histori transaksi, laporan, dan REST API tetap menggunakan implementasi Laravel Controller dan Blade.
+
+### 5. Stock Validation
 
 - Mencegah stok menjadi negatif.
 - Memeriksa ketersediaan stok sebelum transaksi keluar.
 - Menolak transaksi jika jumlah pengeluaran melebihi stok tersedia.
 - Menampilkan pesan kesalahan yang informatif.
 - Menggunakan database transaction dan row-level locking untuk menjaga konsistensi stok ketika terjadi transaksi bersamaan.
-- Menggunakan satu service bisnis yang sama untuk transaksi melalui web maupun API.
+- Menggunakan satu service bisnis yang sama untuk transaksi melalui web, Livewire, maupun API.
 
-### 5. Product Transaction History
+### 6. Product Transaction History
 
 - Melihat histori transaksi berdasarkan produk.
 - Menampilkan tanggal transaksi.
@@ -61,7 +82,7 @@ Aplikasi ini dirancang untuk membantu operasional gudang dalam mencatat dan mema
 - Mengurutkan histori dari transaksi terbaru.
 - Pagination untuk histori transaksi.
 
-### 6. Low Stock Report
+### 7. Low Stock Report
 
 - Menampilkan daftar produk dengan stok mencapai atau di bawah batas minimum.
 - Pengaturan batas minimum stok secara individual untuk setiap produk.
@@ -72,21 +93,22 @@ Aplikasi ini dirancang untuk membantu operasional gudang dalam mencatat dan mema
 - Menampilkan jumlah produk yang masuk kategori stok menipis.
 - Mengurutkan produk berdasarkan jumlah stok terendah.
 
-### 7. REST API
+### 8. REST API
 
-- GET /api/produk — Menampilkan daftar produk.
-- POST /api/produk — Menambahkan produk.
-- POST /api/transaksi — Membuat transaksi stok masuk/keluar.
+- `GET /api/produk` — Menampilkan daftar produk.
+- `POST /api/produk` — Menambahkan produk.
+- `POST /api/transaksi` — Membuat transaksi stok masuk/keluar.
 - Pencarian produk berdasarkan kode atau nama.
 - Response JSON dengan format sukses dan error yang konsisten.
-- Validasi stok melalui service yang sama dengan aplikasi web.
+- Validasi stok melalui service yang sama dengan aplikasi web dan Livewire.
 
-### 8. Database
+### 9. Database
 
 - Laravel Database Migration.
 - Database Seeder.
 - Relasi One-to-Many antara Product dan StockTransaction.
 - Foreign key untuk menjaga integritas data.
+- Minimum stock threshold untuk setiap produk.
 
 ---
 
@@ -102,9 +124,13 @@ cd InventoryTest
 
 ### 2. Install Dependencies
 
+Install seluruh dependency Laravel dan Livewire menggunakan Composer:
+
 ```bash
 composer install
 ```
+
+Pastikan PHP CLI memiliki ekstensi ZIP aktif atau tersedia aplikasi `unzip` / `7z` untuk proses ekstraksi dependency Composer.
 
 ### 3. Setup Environment
 
@@ -168,7 +194,7 @@ http://127.0.0.1:8000
 | Product List | `/produk` | Menampilkan daftar produk |
 | Add Product | `/produk/create` | Menambahkan produk |
 | Edit Product | `/produk/{id}/edit` | Mengedit produk |
-| Stock Transaction | `/transaksi` | Input dan daftar transaksi |
+| Stock Transaction | `/transaksi` | Form transaksi interaktif dan daftar transaksi |
 | Product History | `/produk/{id}/histori` | Histori transaksi per produk |
 | Low Stock Report | `/laporan/stok-menipis` | Laporan stok menipis |
 
@@ -267,6 +293,7 @@ Field description:
 | price | Numeric | Yes |
 
 Default values:
+
 - `stock`: 0
 - `minimum_stock`: 10
 
@@ -342,6 +369,37 @@ Example error response when stock is insufficient:
 
 ---
 
+## Livewire Implementation
+
+Livewire 4 is used to provide a reactive stock transaction form.
+
+Component location:
+
+```text
+app/Livewire/Transactions/StockForm.php
+```
+
+Blade view location:
+
+```text
+resources/views/livewire/transactions/stock-form.blade.php
+```
+
+The Livewire component provides:
+
+1. Dynamic product selection.
+2. Real-time stock information.
+3. Real-time transaction quantity updates.
+4. Stock-in and stock-out preview calculations.
+5. Insufficient stock warnings.
+6. Minimum stock warnings.
+7. Loading state during form submission.
+8. Server-side validation before saving transactions.
+
+Livewire does not replace the existing stock transaction business logic. It calls the same `StockTransactionService` used by the regular web controller and REST API.
+
+---
+
 ## Stock Management Business Logic
 
 All stock transactions are handled by:
@@ -376,6 +434,12 @@ Current Stock - Outgoing Quantity
 An outgoing transaction is rejected when the requested quantity exceeds the available stock.
 
 All database operations are wrapped in a database transaction to maintain data consistency.
+
+The same service is used by:
+
+- Regular web transactions.
+- Livewire interactive transactions.
+- REST API transactions.
 
 ---
 
@@ -421,6 +485,10 @@ InventoryTest/
 │   │       ├── StockTransactionController.php
 │   │       └── ReportController.php
 │   │
+│   ├── Livewire/
+│   │   └── Transactions/
+│   │       └── StockForm.php
+│   │
 │   ├── Models/
 │   │   ├── Product.php
 │   │   └── StockTransaction.php
@@ -438,14 +506,21 @@ InventoryTest/
 │   └── views/
 │       ├── layouts/
 │       │   └── app.blade.php
+│       │
+│       ├── livewire/
+│       │   └── transactions/
+│       │       └── stock-form.blade.php
+│       │
 │       ├── products/
 │       │   ├── index.blade.php
 │       │   ├── create.blade.php
 │       │   ├── edit.blade.php
 │       │   └── _form.blade.php
+│       │
 │       ├── transactions/
 │       │   ├── index.blade.php
 │       │   └── history.blade.php
+│       │
 │       └── reports/
 │           └── low-stock.blade.php
 │
@@ -466,6 +541,9 @@ InventoryTest/
 - Transaction history is stored in the `stock_transactions` table.
 - Minimum stock thresholds can be configured individually for each product.
 - Both web and API transactions use the same stock validation service.
+- Livewire is used exclusively for the interactive stock transaction form.
+- Stock preview is informational; final stock validation is always performed on the server.
+- Database transactions and row-level locking are used to help prevent concurrent stock updates from causing negative inventory.
 
 ---
 
