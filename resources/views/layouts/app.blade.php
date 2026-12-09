@@ -29,6 +29,11 @@
                href="{{ route('transaksi.index') }}">
                 Transaksi
             </a>
+
+            <a class="text-white text-decoration-none"
+                href="{{ route('reports.low-stock') }}">
+                    Stok Menipis
+            </a>
         </div>
     </div>
 </nav>

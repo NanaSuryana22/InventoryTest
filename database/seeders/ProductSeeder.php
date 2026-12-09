@@ -15,6 +15,7 @@ class ProductSeeder extends Seeder
                 'name' => 'Buku Tulis',
                 'unit' => 'pcs',
                 'stock' => 100,
+                'minimum_stock' => 20,
                 'price' => 4500,
             ],
             [
@@ -22,6 +23,7 @@ class ProductSeeder extends Seeder
                 'name' => 'Pulpen',
                 'unit' => 'pcs',
                 'stock' => 80,
+                'minimum_stock' => 15,
                 'price' => 3000,
             ],
             [
@@ -29,6 +31,7 @@ class ProductSeeder extends Seeder
                 'name' => 'Kertas A4',
                 'unit' => 'rim',
                 'stock' => 25,
+                'minimum_stock' => 5,
                 'price' => 55000,
             ],
             [
@@ -36,6 +39,7 @@ class ProductSeeder extends Seeder
                 'name' => 'Map Plastik',
                 'unit' => 'pcs',
                 'stock' => 45,
+                'minimum_stock' => 10,
                 'price' => 2500,
             ],
         ];

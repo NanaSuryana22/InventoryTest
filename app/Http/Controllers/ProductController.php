@@ -37,6 +37,7 @@ class ProductController extends Controller
             'code' => ['required', 'string', 'max:50', 'unique:products,code'],
             'name' => ['required', 'string', 'max:150'],
             'unit' => ['required', 'string', 'max:30'],
+            'minimum_stock' => ['required', 'integer', 'min:0'],
             'stock' => ['required', 'integer', 'min:0'],
             'price' => ['required', 'numeric', 'min:0'],
         ]);
@@ -64,6 +65,7 @@ class ProductController extends Controller
             ],
             'name' => ['required', 'string', 'max:150'],
             'unit' => ['required', 'string', 'max:30'],
+            'minimum_stock' => ['required', 'integer', 'min:0'],
             'price' => ['required', 'numeric', 'min:0'],
         ]);
 

@@ -24,6 +24,19 @@ class StockTransactionController extends Controller
         ));
     }
 
+    public function history(Product $product)
+    {
+        $transactions = $product->transactions()
+            ->orderByDesc('transaction_date')
+            ->orderByDesc('id')
+            ->paginate(15);
+
+        return view('transactions.history', compact(
+            'product',
+            'transactions'
+        ));
+    }
+
     public function store(
         Request $request,
         StockTransactionService $stockService

@@ -37,6 +37,7 @@ class ProductController extends Controller
             'code' => ['required', 'string', 'max:50', 'unique:products,code'],
             'name' => ['required', 'string', 'max:150'],
             'unit' => ['required', 'string', 'max:30'],
+            'minimum_stock' => ['sometimes', 'integer', 'min:0'],
             'stock' => ['sometimes', 'integer', 'min:0'],
             'price' => ['required', 'numeric', 'min:0'],
         ]);
@@ -53,6 +54,8 @@ class ProductController extends Controller
         $data = $validator->validated();
 
         $data['stock'] = $data['stock'] ?? 0;
+
+        $data['minimum_stock'] = $data['minimum_stock'] ?? 10;
 
         $product = Product::create($data);
 

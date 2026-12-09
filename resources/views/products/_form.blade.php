@@ -95,6 +95,28 @@
     @endif
 </div>
 
+<div class="mb-3">
+    <label class="form-label">Batas Minimum Stok</label>
+
+    <input
+        type="number"
+        name="minimum_stock"
+        class="form-control"
+        min="0"
+        value="{{ old('minimum_stock', $product->minimum_stock ?? 10) }}"
+        required
+    >
+
+    <small class="text-muted">
+        Produk akan masuk laporan stok menipis ketika
+        stok saat ini mencapai atau kurang dari nilai ini.
+    </small>
+
+    @error('minimum_stock')
+        <div class="text-danger">{{ $message }}</div>
+    @enderror
+</div>
+
 <button type="submit" class="btn btn-primary">
     Simpan
 </button>

@@ -46,8 +46,10 @@
                     <th>Nama Produk</th>
                     <th>Satuan</th>
                     <th>Stok</th>
+                    <th>Minimum</th>
+                    <th>Status</th>
                     <th>Harga</th>
-                    <th width="160">Aksi</th>
+                    <th width="240">Aksi</th>
                 </tr>
             </thead>
 
@@ -59,11 +61,31 @@
                         <td>{{ $product->name }}</td>
                         <td>{{ $product->unit }}</td>
                         <td>{{ number_format($product->stock, 0, ',', '.') }}</td>
+                        <td>{{ $product->minimum_stock }}</td>
+
+                        <td>
+                            @if($product->stock == 0)
+                                <span class="badge bg-danger">Habis</span>
+                            @elseif($product->stock <= $product->minimum_stock)
+                                <span class="badge bg-warning text-dark">Menipis</span>
+                            @else
+                                <span class="badge bg-success">Aman</span>
+                            @endif
+                        </td>
                         <td>Rp {{ number_format($product->price, 0, ',', '.') }}</td>
 
                         <td>
-                            <a href="{{ route('produk.edit', $product) }}"
-                               class="btn btn-sm btn-warning">
+                            <a
+                                href="{{ route('produk.histori', $product) }}"
+                                class="btn btn-sm btn-info text-white"
+                            >
+                                Histori
+                            </a>
+
+                            <a
+                                href="{{ route('produk.edit', $product) }}"
+                                class="btn btn-sm btn-warning"
+                            >
                                 Edit
                             </a>
 
@@ -84,7 +106,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="7" class="text-center">
+                        <td colspan="9" class="text-center">
                             Data produk tidak ditemukan.
                         </td>
                     </tr>

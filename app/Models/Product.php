@@ -10,16 +10,18 @@ class Product extends Model
 {
     use HasFactory;
 
-    protected $fillable = [
+     protected $fillable = [
         'code',
         'name',
         'unit',
         'stock',
+        'minimum_stock',
         'price',
     ];
 
     protected $casts = [
         'stock' => 'integer',
+        'minimum_stock' => 'integer',
         'price' => 'decimal:2',
     ];
 
